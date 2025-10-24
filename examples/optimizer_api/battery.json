@@ -1,0 +1,10 @@
+{
+  "capacity": 15.0,
+  "current_soc": 50.0,
+  "max_charge_rate": 5.0,
+  "max_discharge_rate": 5.0,
+  "charge_efficiency": 0.95,
+  "discharge_efficiency": 0.95,
+  "soc_min": 10.0,
+  "soc_max": 90.0
+}
