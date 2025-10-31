@@ -24,9 +24,9 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EXTRA_PATHS = [
     PROJECT_ROOT / "scripts",
-    PROJECT_ROOT / "notebooks",
-    PROJECT_ROOT / "notebooks" / "agents",
-    PROJECT_ROOT / "notebooks" / "utils",
+    PROJECT_ROOT / "ems",
+    PROJECT_ROOT / "ems" / "agents",
+    PROJECT_ROOT / "ems" / "utils",
     PROJECT_ROOT / "utils",
 ]
 for path in EXTRA_PATHS:

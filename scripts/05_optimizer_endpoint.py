@@ -64,9 +64,9 @@ import numpy as np
 import pandas as pd
 
 # Add project paths
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).parent.parent  # Go up to project root (from scripts/ to ems-optimizer-clean/)
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
-sys.path.insert(0, str(PROJECT_ROOT / "notebooks"))
+sys.path.insert(0, str(PROJECT_ROOT / "ems"))
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')

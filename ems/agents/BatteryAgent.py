@@ -396,8 +396,8 @@ class BatteryAgent:
                 if problem_type == "centralized":
                     # For centralized optimization, use these economic terms
                     price_value = prices[t]
-                    # Direct economic incentive based on price
-                    cost_terms.append(price_value * (charge[t] - discharge[t]))
+                    # REMOVED: Direct price term causes double-counting (grid import/export already captures this)
+                    # cost_terms.append(price_value * (charge[t] - discharge[t]))  # DOUBLE COUNTING BUG!
                     # Degradation cost
                     cost_terms.append(degradation_rate * (charge[t] + discharge[t]))
 

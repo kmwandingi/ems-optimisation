@@ -9,20 +9,18 @@ Features:
 1. Data loading and preprocessing using data sources
 2. ProbabilityModelAgent.train() for probability model training
 3. Agent-based optimization using GlobalOptimizer methods
-4. Comprehensive visualization and results saving
-5. Strict enforcement of agent optimizer usage
+4. Strict enforcement of agent optimizer usage
 """
 import os
 import sys
 import argparse
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from datetime import datetime
 from pathlib import Path
 
 # Add notebooks directory to path for agent imports
-sys.path.append(str(Path.cwd() / "notebooks"))
+sys.path.append(str(Path.cwd() / "ems"))
 
 # Import agent classes
 try:
@@ -46,7 +44,7 @@ except ImportError as e:
 sys.path.insert(0, str(Path.cwd() / "scripts"))
 import common
 
-sys.path.append(str(Path.cwd() / "notebooks" / "utils"))
+sys.path.append(str(Path.cwd() / "ems" / "utils"))
 from device_specs import device_specs
 
 # Import MLflow tracking and configuration loader
@@ -174,7 +172,7 @@ def initialize_probability_agent():
     # Find the project root directory
     script_dir = Path(os.path.dirname(os.path.abspath(__file__)))
     project_root = script_dir.parent  # Go up one level from scripts/ folder
-    prob_file = project_root / "notebooks" / "probabilities" / "device_hourly_probabilities.parquet"
+    prob_file = project_root / "ems" / "probabilities" / "device_hourly_probabilities.parquet"
 
     # Register the view with DuckDB using OS-agnostic path
     con.execute(f"CREATE OR REPLACE VIEW device_hourly_probabilities AS SELECT * FROM '{prob_file}'")
@@ -490,21 +488,8 @@ def run_centralized_optimization(devices, day_df, battery_agent, ev_agent, pv_ag
     return optimized_schedules, total_cost
 
 
-def create_comprehensive_visualization(
-    devices, battery_agent, ev_agent, optimized_schedules, day_prices, building_id, day, output_dir
-):
-    """Create comprehensive visualization of optimization results."""
-
-    os.makedirs(output_dir, exist_ok=True)
-
-    # Create 6-panel comprehensive results visualization
-    fig = plt.figure(figsize=(20, 12))
-    gs = fig.add_gridspec(3, 4, hspace=0.3, wspace=0.3)
-
-    hours = np.arange(24)
-
-    # 1. Total building load comparison
-    ax1 = fig.add_subplot(gs[0, :2])
+def calculate_savings(devices, day_prices):
+    """Calculate savings without visualization."""
 
     total_original = np.zeros(24)
     total_optimized = np.zeros(24)
@@ -516,71 +501,8 @@ def create_comprehensive_visualization(
             total_original += original
             total_optimized += optimized
 
-    ax1.plot(hours, total_original, "r-", linewidth=2, label="Original")
-    ax1.plot(hours, total_optimized, "b-", linewidth=2, label="Optimized")
-    ax1.set_title(f"{building_id} - Total Building Load ({day})")
-    ax1.set_xlabel("Hour")
-    ax1.set_ylabel("Power (kW)")
-    ax1.legend()
-    ax1.grid(True, alpha=0.3)
-
-    # 2. Price overlay
-    ax1_twin = ax1.twinx()
-    ax1_twin.plot(hours, day_prices, "g--", alpha=0.7, label="Price")
-    ax1_twin.set_ylabel("Price (€/kWh)", color="g")
-    ax1_twin.tick_params(axis="y", labelcolor="g")
-
-    # 3. Battery SOC if available
-    if battery_agent and hasattr(battery_agent, "hourly_soc"):
-        ax2 = fig.add_subplot(gs[0, 2])
-        ax2.plot(hours, battery_agent.hourly_soc[:24], "purple", linewidth=2)
-        ax2.axhline(y=battery_agent.soc_min, color="red", linestyle="--", alpha=0.7, label="Min SOC")
-        ax2.axhline(y=battery_agent.soc_max, color="red", linestyle="--", alpha=0.7, label="Max SOC")
-        ax2.set_title("Battery SOC")
-        ax2.set_xlabel("Hour")
-        ax2.set_ylabel("SOC (kWh)")
-        ax2.legend()
-        ax2.grid(True, alpha=0.3)
-
-    # 4. EV SOC if available
-    if ev_agent and hasattr(ev_agent, "hourly_soc"):
-        ax3 = fig.add_subplot(gs[0, 3])
-        ax3.plot(hours, ev_agent.hourly_soc[:24], "orange", linewidth=2)
-        if hasattr(ev_agent, "must_be_full_by_hour"):
-            ax3.axvline(x=ev_agent.must_be_full_by_hour, color="red", linestyle="--", alpha=0.7, label="Departure")
-        ax3.set_title("EV SOC")
-        ax3.set_xlabel("Hour")
-        ax3.set_ylabel("SOC (kWh)")
-        ax3.legend()
-        ax3.grid(True, alpha=0.3)
-
-    # 5. Individual device schedules (first 4 devices)
-    device_axes = [fig.add_subplot(gs[1, i]) for i in range(4)]
-
-    for idx, device in enumerate(devices[:4]):
-        ax = device_axes[idx]
-
-        if hasattr(device, "original_consumption") and hasattr(device, "optimized_schedule"):
-            original = device.original_consumption[:24]
-            optimized = device.optimized_schedule[:24]
-
-            ax.bar(hours - 0.2, original, 0.4, alpha=0.7, label="Original", color="red")
-            ax.bar(hours + 0.2, optimized, 0.4, alpha=0.7, label="Optimized", color="blue")
-
-        device_name = device.device_name.split("_")[-1].title()
-        ax.set_title(f"{device_name}")
-        ax.set_xlabel("Hour")
-        ax.set_ylabel("Power (kW)")
-        if idx == 0:
-            ax.legend()
-        ax.grid(True, alpha=0.3)
-
-    # 6. Cost comparison and savings
-    ax4 = fig.add_subplot(gs[2, :])
-
     # Calculate costs
     total_energy = np.sum(total_optimized)
-    # Note: avg_price removed as unused variable
     expensive_hours_avg = np.mean(np.sort(day_prices)[-6:])  # Top 6 expensive hours
 
     # Fair baseline comparison
@@ -589,26 +511,7 @@ def create_comprehensive_visualization(
     savings = baseline_cost - optimized_cost
     savings_pct = (savings / baseline_cost * 100) if baseline_cost > 0 else 0
 
-    costs = [baseline_cost, optimized_cost]
-    labels = ["Baseline\n(Expensive Hours)", "Optimized\n(Smart Scheduling)"]
-    colors = ["red", "blue"]
-
-    bars = ax4.bar(labels, costs, color=colors, alpha=0.7)
-    ax4.set_title(f"Cost Comparison - Savings: €{savings:.4f} ({savings_pct:.1f}%)")
-    ax4.set_ylabel("Cost (€)")
-
-    # Add cost values on bars
-    for bar, cost in zip(bars, costs):
-        height = bar.get_height()
-        ax4.text(bar.get_x() + bar.get_width() / 2.0, height + height * 0.01, f"€{cost:.4f}", ha="center", va="bottom")
-
-    plt.suptitle(f"{building_id} - Agent Optimization Results ({day})", fontsize=16)
-
-    output_file = f"{output_dir}/{building_id}_{day}_optimization_results.png"
-    plt.savefig(output_file, dpi=300, bbox_inches="tight")
-    plt.close()
-
-    return output_file, savings, savings_pct
+    return savings, savings_pct
 
 
 def main():
@@ -673,9 +576,8 @@ def main():
         mlflow_tracker.log_ev_config(EV_PARAMS)
         mlflow_tracker.log_grid_config(GRID_PARAMS)
 
-    # Create output directories
+    # Create output directory
     os.makedirs("results/output", exist_ok=True)
-    os.makedirs("results/visualizations", exist_ok=True)
 
     # 1. Setup DuckDB connection
     con, view_name = setup_duckdb_connection(building_id)
@@ -794,18 +696,8 @@ def main():
             devices, day_df, battery_agent, ev_agent, pv_agent, grid_agent, weather_agent
         )
 
-        # Create comprehensive visualization
-        viz_file, savings, savings_pct = create_comprehensive_visualization(
-            devices,
-            battery_agent,
-            ev_agent,
-            optimized_schedules,
-            day_ahead_prices,
-            building_id,
-            day,
-            "results/visualizations",
-        )
-
+        # Calculate savings
+        savings, savings_pct = calculate_savings(devices, day_ahead_prices)
         total_savings += savings
 
         # Store results
@@ -832,7 +724,6 @@ def main():
 
         print(f"  Total cost: €{total_cost:.4f}")
         print(f"  Savings: €{savings:.4f} ({savings_pct:.1f}%)")
-        print(f"  Created visualization: {viz_file}")
 
         # Update battery SOC for next day (persistence)
         if battery_agent and hasattr(battery_agent, "hourly_soc") and len(battery_agent.hourly_soc) > 0:
@@ -868,10 +759,6 @@ def main():
         }
 
         mlflow_tracker.log_metrics(final_metrics)
-
-        # Log result artifacts
-        mlflow_tracker.log_artifacts("results/output")
-        mlflow_tracker.log_artifacts("results/visualizations")
 
         # End MLflow run
         mlflow_tracker.end_run()

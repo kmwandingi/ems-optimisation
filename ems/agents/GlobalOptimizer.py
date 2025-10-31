@@ -281,9 +281,12 @@ class GlobalOptimizer:
                 # CRITICAL FIX: PVAgent returns values in Watts, but optimizer expects kW
                 # Convert from W to kW by dividing by 1000
                 pv_forecast = pv_forecast / 1000.0
+                # Apply 20% uncertainty reduction (schedule only 80% of forecast)
+                # Per methodology: "Ex-ante chance constraint: schedule only up to a high-likelihood PV level (95% availability)"
+                pv_forecast = pv_forecast * 0.8
                 pv_shape = pv_forecast.shape if hasattr(pv_forecast, 'shape') else len(pv_forecast)
                 pv_sum = np.sum(abs(pv_forecast))
-                print(f"DEBUG: PV forecast for {day}: shape={pv_shape}, sum={pv_sum:.2f} kW (after W→kW conversion)")
+                print(f"DEBUG: PV forecast for {day}: shape={pv_shape}, sum={pv_sum:.2f} kW (after W→kW conversion and 80% robustness factor)")
             else:
                 print(f"DEBUG: PV forecast for {day}: None")
         weather_forecasts = weather_agent.get_all_hourly_forecasts(day) if weather_agent else None
@@ -423,9 +426,15 @@ class GlobalOptimizer:
                     e_kwh = phases[p]["energy_kwh"]
                     for k in range(24):
                         # base cost over its run
-                        # Convert duration to integer for the range function
-                        run_hours = range(k, min(int(k + dur), 24))
-                        base_cost = sum(prices[r] for r in run_hours) * e_kwh
+                        # For durations < 1 hour, use the price of the starting hour
+                        # For durations >= 1 hour, sum prices across all hours the device runs
+                        if dur < 1.0:
+                            # Device runs less than 1 hour - use starting hour's price
+                            base_cost = prices[k] * e_kwh
+                        else:
+                            # Device runs multiple hours - sum prices across run_hours
+                            run_hours = range(k, min(int(k + dur), 24))
+                            base_cost = sum(prices[r] for r in run_hours) * e_kwh
                         # PV discount (use dynamic normalization like partial_usage devices)
                         discount = 0.0
                         if pv_forecast is not None and k < len(pv_forecast):
@@ -673,9 +682,9 @@ class GlobalOptimizer:
                         print(
                             f"      Checking device {pred_idx}: {pred_device.device_name} (flexible: {pred_device.is_flexible})"
                         )
-                        # Use standard device type extraction pattern from helper.py
-                        device_type = pred_device.device_name.split("_")[-1]  # e.g., 'dishwasher', 'ev'
-                        if device_type == predecessor_name and pred_device.is_flexible:
+                        # Extract device type by checking if predecessor_name is in device_name
+                        # Handles multi-word types like "washing_machine"
+                        if predecessor_name in pred_device.device_name and pred_device.is_flexible:
                             predecessor_idx = pred_idx
                             print(f"      Found predecessor at index {pred_idx}")
                             break
@@ -800,10 +809,8 @@ class GlobalOptimizer:
         grid_export = LpVariable.dicts("GridExport", hours, lowBound=0, upBound=export_cap, cat=LpContinuous)
 
         # Get grid prices
-        import_price = grid_agent.import_price if grid_agent else 0.25
-        export_price = grid_agent.export_price if grid_agent else 0.05
-        if export_price > import_price:
-            export_price = import_price
+        # Per methodology: export price = 45% of spot price (Dutch dynamic contract assumption)
+        export_price_factor = 0.45
 
         # Add binary variables to prevent simultaneous import/export
         # This is critical for handling negative prices and preventing infeasibility
@@ -906,9 +913,10 @@ class GlobalOptimizer:
 
         # 6) Objective - device costs + grid costs
         for t in hours:
-            # Add grid import/export costs
-            all_cost_terms.append(import_price * grid_import[t])
-            all_cost_terms.append(-export_price * grid_export[t])
+            # Add grid import/export costs using hourly spot prices
+            # Import at full spot price, export at 45% of spot (per methodology)
+            all_cost_terms.append(prices[t] * grid_import[t])
+            all_cost_terms.append(-prices[t] * export_price_factor * grid_export[t])
 
         prob += lpSum(all_cost_terms), "TotalCost"
 
@@ -919,9 +927,17 @@ class GlobalOptimizer:
         prob.writeLP("/tmp/debug_milp.lp")
         print("DEBUG: Problem written to /tmp/debug_milp.lp")
 
-        # Use COIN_CMD directly
+        # Use COIN_CMD directly with tight MIP gap tolerance
+        # Note: Even with zero gap tolerance, CBC may not find the global optimum
+        # for complex MILPs with coupled integer and continuous variables.
+        # This is a known limitation of branch-and-bound solvers.
         cbc_path = os.environ.get("PULP_CBC_CMD", "/opt/homebrew/bin/cbc")
-        solver = COIN_CMD(path=cbc_path, msg=1, timeLimit=300)
+        solver = COIN_CMD(
+            path=cbc_path,
+            msg=1,
+            timeLimit=300,
+            options=['ratio 0.0', 'allow 0.0']  # No gap tolerance
+        )
         status = prob.solve(solver)
 
         # Get the solver's objective value directly

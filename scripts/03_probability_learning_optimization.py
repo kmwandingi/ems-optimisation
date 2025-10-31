@@ -34,7 +34,7 @@ warnings.filterwarnings('ignore')
 script_dir = Path(__file__).parent.absolute()
 project_root = script_dir.parent
 sys.path.append(str(project_root))
-sys.path.append(str(project_root / "notebooks"))
+sys.path.append(str(project_root / "ems"))
 
 # Import agent classes
 try:
@@ -55,7 +55,7 @@ except ImportError as e:
 
 # Import common utilities and device_specs
 import common
-sys.path.append(str(project_root / "notebooks" / "utils"))
+sys.path.append(str(project_root / "ems" / "utils"))
 from device_specs import device_specs
 
 # Import MLflow tracking (NON-INTRUSIVE)

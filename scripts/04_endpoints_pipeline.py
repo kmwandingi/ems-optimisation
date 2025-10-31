@@ -27,8 +27,8 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Add notebooks directory to path for utilities
-sys.path.append(str(Path.cwd() / "notebooks"))
-sys.path.append(str(Path.cwd() / "notebooks" / "utils"))
+sys.path.append(str(Path.cwd() / "ems"))
+sys.path.append(str(Path.cwd() / "ems" / "utils"))
 
 # Import common utilities
 import common

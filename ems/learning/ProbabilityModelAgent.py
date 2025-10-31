@@ -79,7 +79,7 @@ class ProbabilityModelAgent:
             project_root = script_dir.parent.parent  # Go up two levels from agents/ folder
 
             # Known location for the probability file
-            prob_file = project_root / "notebooks" / "probabilities" / "device_hourly_probabilities.parquet"
+            prob_file = project_root / "ems" / "probabilities" / "device_hourly_probabilities.parquet"
 
             if prob_file.exists():
                 # Load the parquet file - device_type is the index with integer columns 0-23 for hours

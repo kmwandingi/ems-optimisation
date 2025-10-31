@@ -70,8 +70,8 @@ def get_con(building_id: str = None, db_path: Path = None, read_only: bool = Fal
     view_name = f"{building_id}_processed_data"
     con.execute(f"DROP VIEW IF EXISTS {view_name}")
 
-    # look in data/ then notebooks/data/
-    roots = [project_root / "data", project_root / "notebooks" / "data"]
+    # look in data/ then ems/data/
+    roots = [project_root / "data", project_root / "ems" / "data"]
     for root in roots:
         parquet = root / f"{view_name}.parquet"
         if parquet.exists():
@@ -96,7 +96,7 @@ def register_processed_view(con, building_id: str):
     project_root = Path(__file__).resolve().parent.parent
     parquet_paths = [
         project_root / 'data' / f"{view_name}.parquet",
-        project_root / 'notebooks' / 'data' / f"{view_name}.parquet"
+        project_root / 'ems' / 'data' / f"{view_name}.parquet"
     ]
     for path in parquet_paths:
         if path.exists():
@@ -1417,7 +1417,7 @@ def create_device_agents_for_optimization(df, building_id, day, prob_agent=None)
     """
     import sys
     from pathlib import Path
-    sys.path.append(str(Path.cwd() / "notebooks"))
+    sys.path.append(str(Path.cwd() / "ems"))
     
     from agents.FlexibleDeviceAgent import FlexibleDevice
     
@@ -1469,13 +1469,13 @@ def create_battery_agent_for_optimization(building_id, battery_on=True):
     
     import sys
     from pathlib import Path
-    sys.path.append(str(Path.cwd() / "notebooks"))
+    sys.path.append(str(Path.cwd() / "ems"))
     
     from agents.BatteryAgent import BatteryAgent
     
     # Load battery parameters from config
     try:
-        sys.path.append(str(Path.cwd() / "notebooks" / "utils"))
+        sys.path.append(str(Path.cwd() / "ems" / "utils"))
         from config import BATTERY_PARAMS
         battery_params = BATTERY_PARAMS
     except:
@@ -1516,13 +1516,13 @@ def create_ev_agent_for_optimization(df, building_id, ev_on=True, prob_agent=Non
     
     import sys
     from pathlib import Path
-    sys.path.append(str(Path.cwd() / "notebooks"))
+    sys.path.append(str(Path.cwd() / "ems"))
     
     from agents.EVAgent import EVAgent
     
     # Load EV parameters from config
     try:
-        sys.path.append(str(Path.cwd() / "notebooks" / "utils"))
+        sys.path.append(str(Path.cwd() / "ems" / "utils"))
         from config import EV_PARAMS
         ev_params = EV_PARAMS.copy()
     except:

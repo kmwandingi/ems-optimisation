@@ -73,6 +73,20 @@ device_specs = {
     },
     "circulation_pump": {
         "category": "Highly Flexible",
+        "power_rating": 0.15,  # 150W typical circulation pump
+        "allowed_hours": list(range(0, 24)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15},  # Run for ~6 hours/day
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15},
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15},
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15},
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15},
+            {"duration": 1, "energy_kwh": 0.15, "peak_kw": 0.15}
+        ],  # Total: 0.9 kWh/day (6 hours @ 150W)
+        "flex_model": "partial_usage"
+    },
+    "pump": {  # Alias for circulation_pump
+        "category": "Highly Flexible",
         "power_rating": 3.0,
         "allowed_hours": list(range(0, 24)),
         "phases": [
@@ -105,7 +119,11 @@ device_specs = {
             {"duration": 1, "energy_kwh": 1.8, "peak_kw": 2.5},
             {"duration": 1, "energy_kwh": 1.8, "peak_kw": 2.5}
         ],
-        "flex_model": "discrete_phase"  # fixed cycle dryer
+        "flex_model": "discrete_phase",  # fixed cycle dryer
+        "dependencies": {
+            "depends_on": ["washing_machine"],
+            "dependency_type": "sequential"  # dryer must start after washer completes
+        }
     },
     "water_heater": {
         "category": "Highly Flexible",
@@ -174,6 +192,109 @@ device_specs = {
             for _ in range(24)
         ],
         "flex_model": "fixed"
+    },
+    # -------------------------------------------------------
+    # Industrial/Commercial devices
+    # -------------------------------------------------------
+    "offices": {  # Office area lighting/HVAC
+        "category": "Partially Flexible",
+        "power_rating": 2.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 1.5, "peak_kw": 2.0}
+            for _ in range(12)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "compressor": {  # Industrial compressor
+        "category": "Highly Flexible",
+        "power_rating": 5.0,
+        "allowed_hours": list(range(0, 24)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 4.0, "peak_kw": 5.0}
+            for _ in range(12)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "aggregate": {  # Cooling aggregate
+        "category": "Highly Flexible",
+        "power_rating": 4.0,
+        "allowed_hours": list(range(0, 24)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 3.0, "peak_kw": 4.0}
+            for _ in range(12)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "pumps": {  # Multiple pumps (plural)
+        "category": "Highly Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(0, 24)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 0.05, "peak_kw": 3.0}
+        ],
+        "flex_model": "partial_usage"
+    },
+    "ventilation": {  # Ventilation system
+        "category": "Partially Flexible",
+        "power_rating": 2.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 1.0, "peak_kw": 2.0}
+            for _ in range(10)
+        ],
+        "flex_model": "partial_usage"
+    },
+    # Generic machine names (for industrial buildings)
+    "1": {  # Machine 1
+        "category": "Partially Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 2.0, "peak_kw": 3.0}
+            for _ in range(8)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "2": {  # Machine 2
+        "category": "Partially Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 2.0, "peak_kw": 3.0}
+            for _ in range(8)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "3": {  # Machine 3
+        "category": "Partially Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 2.0, "peak_kw": 3.0}
+            for _ in range(8)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "4": {  # Machine 4
+        "category": "Partially Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 2.0, "peak_kw": 3.0}
+            for _ in range(8)
+        ],
+        "flex_model": "partial_usage"
+    },
+    "5": {  # Machine 5
+        "category": "Partially Flexible",
+        "power_rating": 3.0,
+        "allowed_hours": list(range(6, 22)),
+        "phases": [
+            {"duration": 1, "energy_kwh": 2.0, "peak_kw": 3.0}
+            for _ in range(8)
+        ],
+        "flex_model": "partial_usage"
     },
 
 }

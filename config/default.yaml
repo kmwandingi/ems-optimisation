@@ -18,8 +18,8 @@ database:
   
 # File Paths
 paths:
-  data_dir: "notebooks/data"
-  probabilities_dir: "notebooks/probabilities"
+  data_dir: "ems/data"
+  probabilities_dir: "ems/probabilities"
   results_dir: "results"
   output_dir: "results/output"
   figures_dir: "results/figures"

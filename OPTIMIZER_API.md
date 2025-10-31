@@ -187,13 +187,13 @@ export PULP_CBC_CMD=/opt/homebrew/bin/cbc
 **File Structure**:
 ```
 optimizer_endpoint.py           # Main API entry point
-notebooks/agents/               # Agent implementations
+ems/agents/               # Agent implementations
   - GlobalOptimizer.py          # Core MILP optimization
   - BatteryAgent.py             # Battery modeling
   - EVAgent.py                  # EV charging
   - PVAgent.py                  # PV forecasting with uncertainty
   - FlexibleDeviceAgent.py      # Device modeling
-notebooks/utils/
+ems/utils/
   - device_specs.py             # Device specifications
 user_data/                      # User probability storage (auto-created)
 examples/optimizer_api/         # Example inputs and documentation
