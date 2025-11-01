@@ -665,10 +665,10 @@ Successfully demonstrates:
 ### 🟡 Nice to Have (Phase 3: 2-3 weeks)
 
 #### 9. Documentation & Maintenance
-- [ ] **Create API documentation** with OpenAPI/Swagger
+- [x] **Create API documentation** with OpenAPI/Swagger (`API_SPEC.yaml`)
 - [ ] **Add architecture decision records** (ADRs)
 - [ ] **Write troubleshooting guides** for operators
-- [ ] **Create developer onboarding** documentation
+- [x] **Create developer onboarding** documentation (`DEVELOPER_ONBOARDING.md`)
 - [ ] **Add code quality gates** (linting, coverage)
 
 #### 10. Advanced Features
