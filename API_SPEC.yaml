@@ -1,0 +1,134 @@
+openapi: 3.0.0
+info:
+  title: EMS Optimizer API
+  version: 1.0.0
+  description: Minimal API spec for the Energy Management System optimizer endpoint
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /optimize:
+    post:
+      summary: Optimize next-day energy schedule
+      operationId: optimizeNextDay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_id
+                - devices
+                - prices
+              properties:
+                user_id:
+                  type: string
+                  example: "user_123"
+                devices:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        example: "dishwasher"
+                      power_rating:
+                        type: number
+                        example: 2.0
+                prices:
+                  type: array
+                  items:
+                    type: number
+                  minItems: 24
+                  maxItems: 24
+                  example: [0.25, 0.24, 0.22, 0.20, 0.19, 0.18, 0.20, 0.23, 0.28, 0.30, 0.32, 0.31, 0.29, 0.27, 0.26, 0.25, 0.27, 0.30, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26]
+                battery:
+                  type: object
+                  properties:
+                    capacity:
+                      type: number
+                      example: 15.0
+                    current_soc:
+                      type: number
+                      example: 8.0
+                    max_charge_rate:
+                      type: number
+                      example: 5.0
+                ev:
+                  type: object
+                  properties:
+                    capacity:
+                      type: number
+                      example: 60.0
+                    current_soc:
+                      type: number
+                      example: 18.0
+                    must_be_full_by_hour:
+                      type: integer
+                      example: 7
+                pv_forecast:
+                  type: array
+                  items:
+                    type: number
+                  minItems: 24
+                  maxItems: 24
+                  description: "Negative values = generation"
+                max_building_load:
+                  type: number
+                  example: 25.0
+      responses:
+        '200':
+          description: Optimization successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedules:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: number
+                    example:
+                      dishwasher: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.25, 0.15, 0, 0, 0, 0, 0, 0]
+                  battery:
+                    type: object
+                    properties:
+                      charge:
+                        type: array
+                        items:
+                          type: number
+                      discharge:
+                        type: array
+                        items:
+                          type: number
+                      soc:
+                        type: array
+                        items:
+                          type: number
+                  ev:
+                    type: object
+                    properties:
+                      charge:
+                        type: array
+                        items:
+                          type: number
+                      soc:
+                        type: array
+                        items:
+                          type: number
+                  cost:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      savings_pct:
+                        type: number
+        '400':
+          description: Invalid input
+        '500':
+          description: Optimization failed
