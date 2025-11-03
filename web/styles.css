@@ -1,0 +1,862 @@
+/* Streamlit MILP Optimizer Demo Styles */
+
+/* Global styles and fonts */
+:root {
+  /* Existing colors */
+  --primary-color: #4f46e5;
+  --secondary-color: #06b6d4;
+  --light-bg: #f8fafc;
+  --text-color: #1e293b;
+  --border-radius: 12px;
+  
+  /* New Energy-Inspired Palette */
+  --energy-primary: #f97316;    /* Solar Orange - warmth, energy */
+  --energy-secondary: #06b6d4;  /* Electric Blue - smart grid */
+  --energy-accent: #10b981;     /* Emerald Green - efficiency */
+  --energy-highlight: #4f46e5;  /* Indigo - technology */
+  --energy-bg: #2563eb;         /* Royal Blue - stability */
+  --energy-success: #22c55e;    /* Success Green */
+  --energy-warning: #facc15;    /* Bright Yellow - attention */
+  
+  /* Modal-specific colors */
+  --modal-backdrop: rgba(30, 41, 59, 0.8);
+  --modal-content-bg: #ffffff;
+  --modal-border: rgba(79, 70, 229, 0.2);
+  --modal-shadow: rgba(0, 0, 0, 0.25);
+  
+  /* Animation speeds */
+  --transition-fast: 0.15s;
+  --transition-normal: 0.3s;
+  --transition-slow: 0.5s;
+}
+
+/* Import Inter font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* Hide Streamlit elements */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+.stDeployButton {display:none;}
+
+/* Base element styling */
+.stButton button {
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+}
+
+.stButton button:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+/* App header styling */
+.app-header {
+    background: linear-gradient(135deg, var(--primary-teal), var(--dark-teal));
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    box-shadow: 0 4px 12px rgba(20, 43, 66, 0.15);
+}
+
+.header-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.header-subtitle {
+    font-family: 'Inter', sans-serif;
+    opacity: 0.9;
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin: 0.25rem 0 0 0;
+}
+
+.service-status {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.service-status i {
+    color: #4caf50;
+}
+
+/* Card styling */
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(20, 43, 66, 0.08);
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 12px rgba(20, 43, 66, 0.12);
+}
+
+/* Section headers */
+.section-header {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-color);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--light-teal);
+}
+
+/* Improved Streamlit widget styling */
+.stSlider [data-baseweb="slider"] {
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stSlider [data-baseweb="slider"] div[role="slider"] {
+    background: var(--primary-teal) !important;
+    transition: all 0.2s ease;
+}
+
+/* Footer styling */
+.footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+    color: var(--text-light);
+    font-size: 0.8rem;
+}
+
+/* Improve default margins and paddings */
+.stSelectbox, .stMultiselect {
+    margin-bottom: 1rem;
+}
+
+.stExpander {
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* Adjust main page padding */
+.main .block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    max-width: 1200px;
+}
+
+/* Main content container */
+.content-container {
+    padding: 0.5rem 0;
+}
+
+/* Additional color palette variables from app.py */
+:root {
+    --primary-teal: #00838f;
+    --dark-teal: #0e6072;
+    --light-teal: #4fb3bf;
+    --primary-burgundy: #88233e;
+    --dark-burgundy: #701c33;
+    --light-burgundy: #ad2346;
+    --primary-salmon: #ff5722;
+    --dark-salmon: #e64a19;
+    --light-salmon: #ff7043;
+    --bg-light: #f8f9fa;
+    --text-dark: #142b42;
+    --text-medium: #546e7a;
+    --text-light: #78909c;
+    --border-light: #cfd8dc;
+}
+
+/* Main app container - make it full height */
+.stApp {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Ensure full width and prevent scrolling */
+.main .block-container {
+  max-width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: calc(100vh - 80px); /* Adjust for header/footer */
+}
+
+/* Modern fixed header with gradient */
+.header-gradient {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(90deg, var(--energy-highlight), var(--energy-secondary));
+  padding: 1rem 2rem;
+  color: white;
+  margin-bottom: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.header-gradient h1 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  font-size: 1.8rem;
+  transition: all var(--transition-normal);
+}
+
+.header-gradient p {
+  margin: 0.3rem 0 0 0;
+  opacity: 0.9;
+  font-weight: 400;
+  animation: slideUp 0.5s ease-in-out;
+}
+
+/* Main content container styles */
+.content-section {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: all var(--transition-normal);
+}
+
+.content-section:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+}
+
+.section-title i {
+  margin-right: 0.5rem;
+  color: var(--energy-primary);
+}
+
+/* Scenario selection buttons */
+.scenario-button {
+  background-color: white;
+  border-radius: var(--border-radius);
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+  transition: all var(--transition-normal);
+  color: var(--text-color);
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  height: 100%;
+}
+
+.scenario-button:hover {
+  background-color: #f9fafb;
+  border-color: var(--energy-secondary);
+  transform: translateY(-2px);
+}
+
+.scenario-button.selected {
+  background-color: rgba(249, 115, 22, 0.05);
+  border-color: var(--energy-primary);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+}
+
+.scenario-button i {
+  font-size: 1.8rem;
+  margin-right: 1rem;
+  color: var(--energy-primary);
+}
+
+.scenario-button.hyflex i {
+  color: var(--energy-primary);
+}
+
+.scenario-button.average i {
+  color: var(--energy-secondary);
+}
+
+.scenario-button.low-income i {
+  color: var(--text-color);
+  opacity: 0.7;
+}
+
+.scenario-button .scenario-content h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.scenario-button .scenario-content p {
+  margin: 0.2rem 0 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* Device blob buttons - keep compatibility but enhance */
+.device-button {
+  background-color: white;
+  border-radius: 50px;
+  padding: 0.7rem 1.2rem;
+  margin-bottom: 0.5rem;
+  transition: all var(--transition-fast);
+  color: var(--text-color);
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.device-button:hover {
+  background-color: #f9fafb;
+  border-color: var(--energy-secondary);
+  transform: translateY(-2px);
+}
+
+.device-button.selected {
+  background-color: var(--energy-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
+.device-button span.icon {
+  font-size: 1.2rem;
+  margin-right: 0.5rem;
+}
+
+/* Hours allowed sliders */
+.hours-slider {
+  padding: 1rem 0;
+  border-radius: var(--border-radius);
+}
+
+.hours-slider label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+  color: var(--text-color);
+}
+
+.hours-slider .slider-container {
+  background: #f1f5f9;
+  padding: 0.8rem 1rem;
+  border-radius: var(--border-radius);
+}
+
+/* Schedule summary table */
+.schedule-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  margin: 1rem 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.schedule-table th,
+.schedule-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.schedule-table th {
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.05), rgba(6, 182, 212, 0.05));
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.schedule-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Feedback and KPI boxes */
+.kpi-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.kpi-box {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 1.2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all var(--transition-normal);
+  border-left: 4px solid var(--energy-primary);
+}
+
+.kpi-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.kpi-box.savings {
+  border-left-color: var(--energy-success);
+}
+
+.kpi-box.roi {
+  border-left-color: var(--energy-primary);
+}
+
+.kpi-box.burden {
+  border-left-color: var(--energy-warning);
+}
+
+.kpi-box h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-color);
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.kpi-box .value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+  color: var(--text-color);
+}
+
+/* Fixed footer */
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  padding: 0.8rem 2rem;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 90;
+}
+
+/* Floating action button */
+.floating-action-button {
+  position: fixed;
+  bottom: 6rem;
+  right: 2rem;
+  background: var(--energy-primary);
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  z-index: 100;
+}
+
+.floating-action-button:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+}
+
+.floating-action-button i {
+  font-size: 1.5rem;
+}
+
+/* Enhanced draggable window */
+.draggable-window {
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--energy-secondary);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(5px);
+  transition: all var(--transition-fast);
+}
+
+.draggable-window:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.draggable-handle {
+  cursor: grab;
+  padding: 0.5rem;
+  background: rgba(6, 182, 212, 0.1);
+  border-radius: calc(var(--border-radius) - 4px);
+  margin-bottom: 0.5rem;
+}
+
+.draggable-handle:active {
+  cursor: grabbing;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-10px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .content-section {
+    padding: 1rem;
+  }
+  
+  .scenario-button {
+    padding: 1rem;
+  }
+  
+  .device-button {
+    padding: 0.5rem 1rem;
+  }
+  
+  .kpi-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .header-gradient h1 {
+    font-size: 1.5rem;
+  }
+  
+  .floating-action-button {
+    width: 48px;
+    height: 48px;
+    bottom: 5rem;
+    right: 1rem;
+  }
+}
+
+/* Device icons horizontal scroll for mobile */
+.device-scroll-container {
+  display: flex;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+}
+
+.device-scroll-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+.device-scroll-item {
+  flex: 0 0 auto;
+  margin-right: 0.75rem;
+}
+
+/* Card for each section */
+.content-card {
+  background: white;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  height: 100%;
+  transition: all var(--transition-normal);
+  animation: fadeIn var(--transition-normal);
+}
+
+.content-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.content-card-header {
+  padding: 1rem 1.5rem;
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.05), rgba(6, 182, 212, 0.05));
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.content-card-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.content-card-body {
+  padding: 1.5rem;
+}
+
+/* Improved hour cells */
+.hour-cell {
+  height: 32px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.hour-cell:hover {
+  transform: scale(1.05);
+  z-index: 5;
+}
+
+/* Device-specific colors */
+.device-dishwasher {
+  background-color: #f97316;
+  color: white;
+}
+
+.device-washing_machine {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.device-dryer {
+  background-color: #f43f5e;
+  color: white;
+}
+
+.device-heat_pump {
+  background-color: #10b981;
+  color: white;
+}
+
+.device-ev_charger {
+  background-color: #8b5cf6;
+  color: white;
+}
+
+.device-storage_heater {
+  background-color: #ec4899;
+  color: white;
+}
+
+/* Non-clickable hour cells for schedule display */
+.hour-cell {
+  width: 100%;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin: 2px;
+}
+
+/* Schedule color intensity classes */
+.schedule-0 { background-color: #f8fafc; color: #64748b; }
+.schedule-10 { background-color: #eff6ff; color: #64748b; }
+.schedule-20 { background-color: #dbeafe; color: #1e40af; }
+.schedule-30 { background-color: #bfdbfe; color: #1e40af; }
+.schedule-40 { background-color: #93c5fd; color: #1e40af; }
+.schedule-50 { background-color: #60a5fa; color: white; }
+.schedule-60 { background-color: #3b82f6; color: white; }
+.schedule-70 { background-color: #2563eb; color: white; }
+.schedule-80 { background-color: #1d4ed8; color: white; }
+.schedule-90 { background-color: #1e40af; color: white; }
+.schedule-100 { background-color: #1e3a8a; color: white; }
+
+/* Compact column spacing for schedule display */
+[data-testid="column"] {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+[data-testid="column"] [data-testid="stVerticalBlock"] {
+  gap: 0.1rem !important;
+}
+
+/* Hour button styling for actual usage */
+button[data-testid="stButton"] {
+  height: 2.5rem;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px !important;
+  font-size: 0.8rem !important;
+}
+
+/* Actual usage color intensity classes */
+.actual-0 { background-color: #f8fafc !important; color: #64748b !important; }
+.actual-10 { background-color: #ecfdf5 !important; color: #064e3b !important; }
+.actual-20 { background-color: #d1fae5 !important; color: #064e3b !important; }
+.actual-30 { background-color: #a7f3d0 !important; color: #064e3b !important; }
+.actual-40 { background-color: #6ee7b7 !important; color: #064e3b !important; }
+.actual-50 { background-color: #34d399 !important; color: white !important; }
+.actual-60 { background-color: #10b981 !important; color: white !important; }
+.actual-70 { background-color: #059669 !important; color: white !important; }
+.actual-80 { background-color: #047857 !important; color: white !important; }
+.actual-90 { background-color: #065f46 !important; color: white !important; }
+.actual-100 { background-color: #064e3b !important; color: white !important; }
+
+.stApp {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* Header with gradient */
+.header-gradient {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.header-gradient h1 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.header-gradient p {
+  margin: 0.5rem 0 0 0;
+  opacity: 0.9;
+}
+
+/* Device blob buttons */
+.device-button {
+  background-color: #e0e7ff;
+  border-radius: 50px;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+  transition: all 0.2s ease;
+  color: var(--primary-color);
+  border: 2px solid transparent;
+}
+
+.device-button:hover {
+  background-color: #c7d2fe;
+  border-color: var(--primary-color);
+}
+
+.device-button.selected {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* Hour buttons styling - schedule */
+button[key*="_schedule"] {
+  width: 100%;
+  height: 2.5rem;
+  margin: 0.1rem;
+  border-radius: 4px;
+  border: none;
+  background-color: rgba(79, 70, 229, 0.1);
+  transition: all 0.2s ease;
+}
+
+button[key*="_schedule"]:hover {
+  background-color: rgba(79, 70, 229, 0.2);
+}
+
+/* Hour buttons with different intensities based on kWh value */
+/* Tailwind-like color intensities for schedule buttons */
+button[key*="_schedule"][data-intensity="10"] { background-color: rgba(79, 70, 229, 0.1); }
+button[key*="_schedule"][data-intensity="20"] { background-color: rgba(79, 70, 229, 0.2); }
+button[key*="_schedule"][data-intensity="30"] { background-color: rgba(79, 70, 229, 0.3); }
+button[key*="_schedule"][data-intensity="40"] { background-color: rgba(79, 70, 229, 0.4); }
+button[key*="_schedule"][data-intensity="50"] { background-color: rgba(79, 70, 229, 0.5); }
+button[key*="_schedule"][data-intensity="60"] { background-color: rgba(79, 70, 229, 0.6); }
+button[key*="_schedule"][data-intensity="70"] { background-color: rgba(79, 70, 229, 0.7); }
+button[key*="_schedule"][data-intensity="80"] { background-color: rgba(79, 70, 229, 0.8); }
+button[key*="_schedule"][data-intensity="90"] { background-color: rgba(79, 70, 229, 0.9); }
+button[key*="_schedule"][data-intensity="100"] { background-color: rgba(79, 70, 229, 1.0); color: white; }
+
+/* Hour buttons styling - actual */
+button[key*="_actual"] {
+  width: 100%;
+  height: 2.5rem;
+  margin: 0.1rem;
+  border-radius: 4px;
+  border: none;
+  background-color: rgba(6, 182, 212, 0.1);
+  transition: all 0.2s ease;
+}
+
+button[key*="_actual"]:hover {
+  background-color: rgba(6, 182, 212, 0.2);
+}
+
+/* Tailwind-like color intensities for actual buttons */
+button[key*="_actual"][data-intensity="10"] { background-color: rgba(6, 182, 212, 0.1); }
+button[key*="_actual"][data-intensity="20"] { background-color: rgba(6, 182, 212, 0.2); }
+button[key*="_actual"][data-intensity="30"] { background-color: rgba(6, 182, 212, 0.3); }
+button[key*="_actual"][data-intensity="40"] { background-color: rgba(6, 182, 212, 0.4); }
+button[key*="_actual"][data-intensity="50"] { background-color: rgba(6, 182, 212, 0.5); }
+button[key*="_actual"][data-intensity="60"] { background-color: rgba(6, 182, 212, 0.6); }
+button[key*="_actual"][data-intensity="70"] { background-color: rgba(6, 182, 212, 0.7); }
+button[key*="_actual"][data-intensity="80"] { background-color: rgba(6, 182, 212, 0.8); }
+button[key*="_actual"][data-intensity="90"] { background-color: rgba(6, 182, 212, 0.9); }
+button[key*="_actual"][data-intensity="100"] { background-color: rgba(6, 182, 212, 1.0); color: white; }
+
+/* Sidebar styles */
+.sidebar .sidebar-content {
+  background-color: var(--light-bg);
+}
+
+/* Make the app responsive and not scrollable */
+@media (min-width: 992px) {
+  .stApp {
+    max-height: 100vh;
+    overflow: hidden;
+  }
+}
+
+/* Tab styling */
+.stTabs [data-baseweb="tab-list"] {
+  gap: 1rem;
+}
+
+.stTabs [data-baseweb="tab"] {
+  height: 3rem;
+  white-space: pre-wrap;
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+/* Button styling */
+.stButton > button {
+  border-radius: var(--border-radius);
+  font-weight: 600;
+}
+
+/* Adjust chart styling */
+.stChart > div > div > svg {
+  border-radius: var(--border-radius);
+  background-color: white;
+}
+
+/* JSON display styling */
+pre {
+  border-radius: var(--border-radius);
+  background-color: var(--light-bg);
+  padding: 1rem;
+}

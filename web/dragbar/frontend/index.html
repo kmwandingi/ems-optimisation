@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>dragbar-row</title>
+<style>
+  :root { --row-h: 44px; --pad: 8px; --gap: 0px; }
+  html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* The whole row lives inside #wrap so alignment is deterministic */
+  #wrap {
+    position: relative;
+    height: var(--row-h);
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    column-gap: var(--gap);
+    padding: 0 var(--pad);
+    box-sizing: border-box;
+  }
+
+  .cell {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    color: #142b42;
+    background: #f0f2f6;
+    border-right: 1px solid rgba(0,0,0,.05);
+    box-sizing: border-box;
+  }
+  .cell > span { color: rgba(0,0,0,0.15); font-weight: 400; }
+
+  /* Schedule (teal) border overlay — no fill */
+  .sch {
+    position: absolute;
+    top: 0; height: calc(var(--row-h) - 1px);
+    border: 4px solid #00838f;
+    border-radius: 6px;
+    pointer-events: none;
+    background: transparent;
+    box-sizing: border-box;
+    z-index: 9;
+  }
+  .sch-label {
+    position: absolute;
+    top: -8px; left: 50%; transform: translateX(-50%);
+    background: #fff; color: #00838f; font-size: 12px; font-weight: 700;
+    border: 1.5px solid #00838f; border-radius: 4px; padding: 1px 6px;
+    box-shadow: 0 0 0 2px #fff;
+    z-index: 10;
+  }
+
+  /* Draggable 'Actual' bar */
+  #bar {
+    position: absolute; top: 0; height: var(--row-h);
+    border-radius: 8px;
+    background: rgba(20,43,66,0.06);
+    border: 1px dashed #0e6072;
+    display: flex; align-items: center; justify-content: space-between;
+    box-sizing: border-box; padding: 0 4px;
+    cursor: grab;
+    z-index: 10;
+  }
+  .grip { width: 8px; height: 20px; border-radius: 4px; background: #0e6072; }
+
+  /* Tiny helper for PMF (golden) background intensity */
+</style>
+</head>
+<body>
+  <div id="wrap" aria-label="dragbar-row"></div>
+  <script>
+    (function () {
+      // ---- helpers ----
+      function post(type, data) {
+        parent.postMessage(Object.assign({ isStreamlitMessage: true, type }, data || {}), "*");
+      }
+      function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+      // ---- state (comes from Streamlit) ----
+      let device = "dev";
+      let schedule = Array(24).fill(0);  // floats
+      let pmf2 = Array(12).fill(1/12);   // 12 probs
+      let dur = 2;                       // hours
+      let start = 0;                     // leftmost hour
+      let rowH = 44, pad = 8, gap = 0;
+      let feedbackData = {};             // real-time savings data
+
+      // DOM handles
+      const wrap = document.getElementById("wrap");
+      let barEl;                 // draggable
+      let schEls = [];           // schedule overlay elements
+      let built = false;         // whether cells are built once
+      let overlayBlocks = [];    // list of [start,end]
+      let lastSchedSig = "";     // to detect schedule changes (day updates)
+      let showLab = false;        // force show label from backend when true
+
+      function hourlyProbs() {
+        const out = [];
+        for (let i=0;i<12;i++){ const p = pmf2[i] ?? (1/12); out.push(p,p); }
+        return out.slice(0,24);
+      }
+
+      function updatePmfShading() {
+        const probs = hourlyProbs();
+        const maxp = Math.max(...probs, 1/12);
+        const threshold = 1/12 * 1.05; // slightly above uniform baseline
+        for (let h=0; h<24; h++) {
+          const cell = document.getElementById(`cell-${h}`);
+          if (!cell) continue;
+          const shade = (probs[h] > threshold);
+          const bgOpacity = shade ? Math.min(0.6, (probs[h] / maxp) * 0.6) : 0;
+          cell.style.backgroundColor = bgOpacity > 0 ? `rgba(244,192,109,${bgOpacity})` : "";
+        }
+      }
+
+      function buildOnce() {
+        if (built) return;
+        // 24 cells
+        const probs = hourlyProbs();
+        const maxp = Math.max(...probs, 1/12);
+        for (let h=0; h<24; h++) {
+          const prob = probs[h] / maxp;
+          // Only shade if above a small threshold so PMF doesn't cover the whole row visually
+          const threshold = 1/12 * 1.05; // slightly above uniform baseline
+          const shade = (probs[h] > threshold);
+          const bgOpacity = shade ? Math.min(0.6, prob * 0.6) : 0;
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.id = `cell-${h}`;
+          if (bgOpacity > 0) {
+            cell.style.backgroundColor = `rgba(244,192,109,${bgOpacity})`;
+          }
+          cell.title = `${String(h).padStart(2,"0")}`;
+          const span = document.createElement("span");
+          span.textContent = String(h).padStart(2,"0");
+          cell.appendChild(span);
+          wrap.appendChild(cell);
+        }
+        // Schedule overlay is rendered dynamically per render; no static build here.
+
+        // draggable bar
+        barEl = document.createElement("div");
+        barEl.id = "bar";
+        barEl.innerHTML = '<div class="label" style="display:none;position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;border:1.5px solid #0e6072;border-radius:4px;background:#fff;padding:1px 6px;box-shadow:0 0 0 2px #fff;">Actual</div><div class="feedback" style="display:block;position:absolute;top:-8px;left:calc(50% + 35px);font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap;border:1px solid rgba(0,0,0,0.2);z-index:9999;background:#ff0000;color:#fff;">LOADING...</div><div class="grip"></div><div class="grip"></div>';
+        wrap.appendChild(barEl);
+
+        built = true;
+      }
+
+      function findAllBlocks() {
+        const blocks = [];
+        let bStart = null;
+        for (let h=0; h<24; h++) {
+          if ((schedule[h]||0) > 0) {
+            if (bStart === null) bStart = h;
+          } else if (bStart !== null) {
+            blocks.push([bStart, h-1]);
+            bStart = null;
+          }
+        }
+        if (bStart !== null) blocks.push([bStart, 23]);
+        return blocks;
+      }
+
+      function updateScheduleOverlay() {
+        overlayBlocks = findAllBlocks();
+        const needed = overlayBlocks.length;
+        // ensure enough overlay elements
+        for (let i = schEls.length; i < needed; i++) {
+          const el = document.createElement("div");
+          el.className = "sch";
+          el.id = `sch-${i}`;
+          const lab = document.createElement("div");
+          lab.className = "sch-label";
+          lab.textContent = "Suggested";
+          el.appendChild(lab);
+          wrap.appendChild(el);
+          schEls.push(el);
+        }
+        // show needed and hide extras
+        for (let i = 0; i < schEls.length; i++) {
+          schEls[i].style.display = i < needed ? "block" : "none";
+        }
+      }
+
+      function cellWidth() {
+        const total = wrap.getBoundingClientRect().width - 2*pad - gap*(24-1);
+        if (!isFinite(total) || total <= 0) return 0;
+        return total / 24;
+      }
+      function layout() {
+        document.documentElement.style.setProperty("--row-h",  rowH + "px");
+        document.documentElement.style.setProperty("--pad",    pad  + "px");
+        document.documentElement.style.setProperty("--gap",    gap  + "px");
+
+        if (!built) buildOnce();
+
+        const w = cellWidth();
+        if (w <= 0) { requestAnimationFrame(layout); return; }
+        const width = dur * w + gap * (dur - 1);
+        const left  = pad + start * (w + gap);
+        barEl.style.width = width + "px";
+        barEl.style.left  = left  + "px";
+
+        if (schEls.length && overlayBlocks.length) {
+          for (let i = 0; i < overlayBlocks.length; i++) {
+            const blk = overlayBlocks[i];
+            const span = (blk[1] - blk[0] + 1);
+            const sLeft = pad + blk[0] * (w + gap);
+            const sWidth = span * w + (span - 1) * gap;
+            const el = schEls[i];
+            if (!el) continue;
+            el.style.left = Math.max(0, sLeft) + "px";
+            el.style.width = Math.max(0, sWidth) + "px";
+            el.style.display = sWidth > 0 ? "block" : "none";
+          }
+        }
+      }
+
+      // drag handling
+      let down=false, sx=0, sl=0, origStart=null;
+      function finish(e){
+        if (!down) return;
+        down=false; barEl.releasePointerCapture(e.pointerId);
+        // Show label only if user moved the bar
+        const moved = (start !== origStart);
+        const lab = barEl.querySelector(".label");
+        if (lab) lab.style.display = moved ? "block" : "none";
+        post("streamlit:setComponentValue", { value: start });
+      }
+      function onDown(e){
+        down=true; sx=e.clientX;
+        const w = cellWidth();
+        sl = pad + start * (w + gap);
+        barEl.setPointerCapture(e.pointerId);
+      }
+      function calculateFeedback(newStart) {
+        // Use pre-calculated feedback data if available
+        if (feedbackData && feedbackData.show_always) {
+          return {
+            real_savings: feedbackData.real_savings,
+            delta_eur: feedbackData.delta_eur
+          };
+        }
+        return null;
+      }
+      
+      function updateFeedback() {
+        const feedback = calculateFeedback(start);
+        const feedbackEl = barEl?.querySelector(".feedback");
+        if (!feedbackEl) return;
+        
+        if (!feedback) {
+          feedbackEl.style.display = "none";
+          return;
+        }
+        
+        const { real_savings, delta_eur } = feedback;
+        
+        console.log(`Feedback data: real_savings=${real_savings}, delta_eur=${delta_eur}`);
+        
+        // Mirror the exact format from left side: "Saved: €X.XX Δ: ±X.XX"
+        const delta_sign = delta_eur >= 0 ? "+" : "";
+        const text = `Saving: €${real_savings.toFixed(2)} Δ: ${delta_sign}${delta_eur.toFixed(2)}`;
+        
+        // Color based on delta_eur (exactly like the left side feedback row)
+        let color;
+        if (delta_eur < -0.01) {
+          color = "#0e6072"; // Green - doing better than schedule
+        } else if (delta_eur > 0.01) {
+          color = "#f97316"; // Red - doing worse than schedule
+        } else {
+          color = "#0e6072"; // Brand blue - on target
+        }
+        
+        feedbackEl.style.backgroundColor = color;
+        feedbackEl.style.color = "#fff";
+        feedbackEl.textContent = text;
+        feedbackEl.style.display = "block";
+        
+        console.log(`Displayed feedback: ${text} with color ${color}`);
+      }
+
+      function onMove(e){
+        if (!down) return;
+        const w = cellWidth();
+        const ni = Math.round((sl + (e.clientX - sx) - pad) / (w + gap));
+        start = clamp(ni, 0, 24 - dur);
+        layout();
+        updateFeedback();
+      }
+
+      // Streamlit lifecycle
+      window.addEventListener("message", (event) => {
+        const d = event.data;
+        if (!d || d.type !== "streamlit:render") return;
+        const a = d.args || {};
+        device   = String(a.device ?? device);
+        schedule = (a.schedule ?? schedule).slice(0,24).map(Number);
+        pmf2     = (a.pmf_2h   ?? pmf2).slice(0,12).map(Number);
+        dur      = clamp(parseInt(a.duration ?? dur), 1, 24);
+        start    = clamp(parseInt(a.start    ?? start), 0, 24-dur);
+        if (origStart === null) origStart = start;
+        rowH     = parseInt(a.row_h   ?? rowH);
+        pad      = parseInt(a.side_pad?? pad);
+        gap      = parseInt(a.gap     ?? gap);
+        showLab  = !!(a.show_label ?? false);
+        feedbackData = a.feedback_data || {};
+
+        buildOnce();
+        // Detect schedule change (e.g., new day) and reset the Actual label visibility
+        const sig = schedule.join(",");
+        const isNewSched = (sig !== lastSchedSig);
+        if (isNewSched) {
+          lastSchedSig = sig;
+          origStart = start;
+          const lab = barEl?.querySelector(".label");
+          if (lab) lab.style.display = "none"; // always hide on new day/schedule
+        } else {
+          const lab = barEl?.querySelector(".label");
+          if (lab) lab.style.display = showLab ? "block" : "none";
+        }
+        updatePmfShading();
+        updateScheduleOverlay();
+        layout();
+        
+        // Force feedback update after a small delay to ensure DOM is ready
+        setTimeout(() => {
+          console.log("Calling updateFeedback from render");
+          updateFeedback();
+        }, 100);
+      });
+
+      // init
+      barEl?.addEventListener("pointerdown", onDown);
+      // (barEl is created later; wire on first layout)
+      const observe = new MutationObserver(() => {
+        const el = document.getElementById("bar");
+        if (el && !el._wired) {
+          el.addEventListener("pointerdown", onDown);
+          el.addEventListener("pointerup", finish);
+          el.addEventListener("pointercancel", finish);
+          el.addEventListener("pointermove", onMove);
+          el._wired = true;
+        }
+      });
+      observe.observe(wrap, { childList: true, subtree: true });
+
+      post("streamlit:componentReady", { apiVersion: 1 });
+      post("streamlit:setFrameHeight", { height: rowH });
+      window.addEventListener("resize", layout);
+      // React to container size becoming available
+      try {
+        const ro = new ResizeObserver(() => layout());
+        ro.observe(wrap);
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

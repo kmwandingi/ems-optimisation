@@ -38,8 +38,10 @@ data/raw/
 convergence_plots/
 figures/
 
-# Web folder (work in progress)
-web/
+# Web-specific exclusions
+web/ems_study_data.db
+web/schedules/
+web/logs/
 
 # Large datasets (keep only essential test data)
 data/*.parquet
