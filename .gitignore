@@ -29,14 +29,26 @@ Thumbs.db
 mlflow_runs/
 *.duckdb
 *.duckdb.wal
+*.db
+*.db-shm
+*.db-wal
 user_data/*.json
 !user_data/.gitkeep
 data/raw/
 convergence_plots/
 figures/
 
+# Web folder (work in progress)
+web/
+
+# Large datasets (keep only essential test data)
+data/*.parquet
+!data/UK_DALE_house_1_processed_data.parquet
+!data/building_summary_stats.parquet
+
 # Temporary files
 /tmp/
 *.tmp
 *.log
 *.lp
+logs/

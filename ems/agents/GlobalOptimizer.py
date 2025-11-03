@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 from pulp import COIN_CMD, PULP_CBC_CMD, LpContinuous, LpMinimize, LpProblem, LpStatus, LpVariable, lpSum
 
-from agents.FlexibleDeviceAgent import FlexibleDevice, calculate_preference_penalty
-from agents.GlobalConnectionLayer import GlobalConnectionLayer
-from utils.config import PV_WEIGHT
+from ems.agents.FlexibleDeviceAgent import FlexibleDevice, calculate_preference_penalty
+from ems.agents.GlobalConnectionLayer import GlobalConnectionLayer
+from ems.utils.config import PV_WEIGHT
 
 ###########################################################
 # Helper functions

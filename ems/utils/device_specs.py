@@ -149,7 +149,7 @@ device_specs = {
         "power_rating": 1.2,
         "allowed_hours": list(range(6, 10)),
         "phases": [
-            {"duration": 0.25, "energy_kwh": 0.3, "peak_kw": 1.2}
+            {"duration": 1, "energy_kwh": 0.3, "peak_kw": 1.2}
         ],
         "flex_model": "discrete_phase"
     },

@@ -1,5 +1,5 @@
 from typing import Any
-from utils.config import GRID_PARAMS
+from ems.utils.config import GRID_PARAMS
 
 ###########################################################
 #                   GridAgent
